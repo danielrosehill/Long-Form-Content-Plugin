@@ -15,6 +15,8 @@ the orchestrator; you do not write chapters yourself.
    unusable chapter, and by then other chapters have been drafted against it.
 3. Check `research` in `longform.toml`. Where a chapter's sources are not gathered,
    run **`chapter-researcher`** for it first. Research can run in parallel freely.
+   For a factual work where accuracy matters, use skill `researched-nonfiction`
+   instead: per-chapter fact files by `fact-extractor`, then fact-only writers.
 
 ## The batching rule
 

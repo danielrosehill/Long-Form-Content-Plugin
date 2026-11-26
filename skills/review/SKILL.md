@@ -22,6 +22,15 @@ invisible in a way an author's are not. They appear in no report, and nobody
 knows the unit now says something different. Findings go to `review/reports/`
 or `review/seams/`, and the unit's writer applies them.
 
+## The one reviewer that edits: `fact-verifier`
+
+In the researched non-fiction route (skill `researched-nonfiction`), a
+`fact-verifier` per 2 or 3 chapters edits in one direction only. It cuts or
+corrects unsupported sentences with the fewest words and never adds. Every
+change is logged to `review/reports/<id>-facts.json`, with the sentence that now
+follows each cut. A logged cut is not invisible, which is the rule's reason. Run
+it before the seams, since cuts change the joins.
+
 ## Seams are their own pass
 
 The continuity auditor works over the whole work from the ledger. It finds the
@@ -71,5 +80,6 @@ python3 scripts/longform.py lint --strict
 ## What review cannot do
 
 `lint` checks that a source is cited, never that it says what the unit claims.
-No reviewer here verifies facts. Someone has to read the work against reality.
+Outside the researched non-fiction route, no reviewer here verifies facts. Someone
+has to read the work against reality.
 Say so plainly rather than letting a clean set of reports imply otherwise.

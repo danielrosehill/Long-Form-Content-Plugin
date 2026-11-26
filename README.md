@@ -85,9 +85,9 @@ flowchart LR
 | --- | --- |
 | Definition | `brief-recorder`, `spec-interviewer`, `spec-writer` |
 | Planning | `voice-designer`, `outline-architect` |
-| Research | `chapter-researcher` |
+| Research | `chapter-researcher`; for researched non-fiction `fact-extractor` × n |
 | Writing | `chapter-writer` × n, in parallel |
-| Review | `proofreader`, `voice-auditor`, `continuity-auditor`, `seam-reviewer` × seams |
+| Review | `proofreader`, `voice-auditor`, `continuity-auditor`, `seam-reviewer` × seams; for researched non-fiction `fact-verifier` × n/3 |
 | Graphics (book, report) | `graphics-director`, `figure-maker` |
 | Audiobook production | `narration-adapter` × n, then `render` and `audio-assemble` |
 
@@ -114,6 +114,46 @@ produced it.
 | `/lf-narrate` | Audiobook: spoken scripts, script-lint, spoken seams |
 | `/lf-render` | Audiobook: per-chapter TTS, then the chaptered m4b |
 | `/lf-status` | What is drafted, what is blocking |
+| `/lf-nonfiction` | Researched non-fiction: fact files, fact-only writers, cut-only verifiers |
+| `/lf-offload` | Supervised OpenRouter route: cheap models write under a spend cap |
+
+## Researched non-fiction: two routes
+
+A factual work adds a second problem: one agent cannot read the whole library
+well either. Two skills handle it, sharing sources and a final read.
+
+**`researched-nonfiction`** (`/lf-nonfiction`), staged Claude subagents on a
+mid-tier model:
+
+1. The main session gathers sources as local text (`research/sources.json`).
+2. `outline-architect` reads only the overview sources.
+3. One **`fact-extractor`** per chapter reads that chapter's sources in full
+   and writes `research/facts/<id>.md`: 60 to 120 numbered facts, each with a
+   verbatim quote and its source.
+4. `chapter-writer`s write from their fact file only.
+5. One **`fact-verifier`** per 2 or 3 chapters cuts or corrects unsupported
+   sentences, never adds, removes neighbour repeats and meta lines, and logs
+   every change.
+6. `read_checks.py` and a checklist cover what verification misses: meta
+   lines, orphans after cuts, single-use hard names, moralising endings.
+
+The skill carries measured token budgets per stage.
+
+**`openrouter-offload`** (`/lf-offload`) is the supervised route. Cheap
+OpenRouter models read, write and check through the shipped engine
+`skills/openrouter-offload/scripts/or_book.py` (standard library, `uv run`,
+key from `OPENROUTER_API_KEY`). It writes plain markdown chapters into
+`manuscript/`, at about $0.05 to $0.10 a chapter. The engine:
+
+- has the cheap model copy verbatim quotes (checked by the script)
+- has the good model write
+- lets a judge only cut or shorten-correct what a reader flagged, with an
+  appeal against the full sources
+
+Nothing after the draft adds text. It gives a cost estimate before the run and
+stops at a hard spend cap. `references/models.md` is a dated ledger of which
+models held up at which job, with measured costs. New bench results are
+appended there. Claude spot-checks every run.
 
 ## The audiobook chain
 
@@ -162,8 +202,10 @@ parallel, and it catches the failure the other reviewers structurally cannot.
 **It does not ship a TTS engine or deliver files.** `render_cmd` is yours, and the
 plugin stops at `dist/`.
 
-**It does not verify facts.** `lint` checks that a source is cited, never that
-it says what the unit claims. Someone has to read the work.
+**It does not verify facts outside the non-fiction routes.** `lint` checks that
+a source is cited, never that it says what the unit claims. The two non-fiction
+skills add verification against verbatim-quote fact files. That narrows the gap
+but does not close it. Someone still has to read the work.
 
 ## The workspace
 
