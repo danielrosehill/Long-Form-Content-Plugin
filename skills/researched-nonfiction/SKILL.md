@@ -123,7 +123,7 @@ Run the script, then read. The script finds the patterns; only reading finds whe
 python3 <plugin>/skills/researched-nonfiction/scripts/read_checks.py manuscript/ --logs review/reports
 ```
 
-It exits 1 on meta lines and first-person notes (never ship those), and lists stock phrases, runs of dated
+It exits 1 on unambiguous meta lines and first-person notes (never ship those), marks `meta?` the phrases that are writer meta in some books and journalism in others ("one account", "the sources"; read each), and lists stock phrases, runs of dated
 paragraphs, every chapter's last paragraph, every capitalised word used once in the whole book, and every verifier
 cut with the sentence that now follows it.
 

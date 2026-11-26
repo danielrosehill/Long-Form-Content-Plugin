@@ -7,15 +7,16 @@ runs of dated paragraphs, capitalised words used once in the whole book (hard on
 
   python3 read_checks.py [manuscript/] [--logs review/reports] [--json]
 
-Exit 1 when a meta line or first-person note is found (those never ship); everything else is for the reader to judge.
+Exit 1 on an unambiguous meta line (this book, the next chapter, Wikipedia, a podcast) or a first-person note: those never ship.
+"meta?" rows ("the sources", "one account") are often writer meta but also normal journalism ("defence sources said"): read them.
 """
 import argparse, json, re, sys
 from collections import Counter
 from pathlib import Path
 
-META = re.compile(r"\b(?:the|one|another|other|these|our) sources?\b|\bsources? (?:say|says|said|suggest|describe|disagree|differ)\b|\baccording to (?:the|one|an) (?:article|source|entry|report)\b"
-                  r"|\bwikipedia\b|\bthe article\b|\bthis book\b|\banother book\b|\b(?:next|previous|last|earlier|later|following) chapter\b|\bchapter (?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b"
-                  r"|\bas we (?:saw|have seen|will see|shall see)\b|\bone correction\b|\bbefore I go on\b|\bpodcast\b|\bepisode\b", re.I)
+META = re.compile(r"\bwikipedia\b|\bthis book\b|\banother book\b|\b(?:next|previous|last|earlier|later|following) chapter\b|\bchapter (?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b"
+                  r"|\bas we (?:saw|have seen|will see|shall see)\b|\bone correction\b|\bbefore I go on\b|\bpodcast\b|\bthe article\b|\baccording to (?:the|one|an) (?:article|entry)\b", re.I)
+MAYBE = re.compile(r"\b(?:the|one|another|other|these|our|both) sources?\b|\baccording to (?:the|one) (?:source|report)\b|\bone account\b", re.I)  # journalism uses these too: judge by reading
 FIRST = re.compile(r"(?<![\"'])\b(?:I|I've|I'm|I'll|I'd|let's)\b")
 SLOP = re.compile(r"\bnot (?:just|only|merely|simply)\b|testament to|\btapestry|little did|in that moment|would come to|something shifted|it is worth noting|in the end, ", re.I)
 DATED = re.compile(r"^(?:On|By|In|At) (?:\d{1,2} )?(?:January|February|March|April|May|June|July|August|September|October|November|December|\d{4})\b")
@@ -24,6 +25,7 @@ CAP = re.compile(r"\b[A-Z][a-z]+(?:[-'][A-Za-z]+)*\b")
 
 def paras(text):
     out = []
+    if m := re.search(r"^1\. ", text, re.M): text = text[m.start():]  # numbered-page formats: the header block above page 1 is not prose
     for p in re.split(r"\n\s*\n", text):
         p = re.sub(r"^\d+\.\s+", "", p.strip())  # numbered-page formats
         if p and not p.startswith("#") and not re.match(r"^[A-Z][a-z]+: ", p): out.append(re.sub(r"\s+", " ", p))
@@ -44,6 +46,7 @@ def main():
         for i, x in enumerate(ps, 1):
             bare = outside_quotes(x)
             for m in META.finditer(bare): rows.append({"file": name, "para": i, "kind": "meta", "match": m[0], "text": x[:160]}); hard = True
+            for m in MAYBE.finditer(bare): rows.append({"file": name, "para": i, "kind": "meta?", "match": m[0], "text": x[:160]})
             for m in FIRST.finditer(bare): rows.append({"file": name, "para": i, "kind": "first-person", "match": m[0], "text": x[:160]}); hard = True
             for m in SLOP.finditer(x): rows.append({"file": name, "para": i, "kind": "stock", "match": m[0]})
             run = run + 1 if DATED.match(x) else 0
