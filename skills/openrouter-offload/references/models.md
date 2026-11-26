@@ -18,6 +18,7 @@ writer: the flagged count is from a literal-minded reader, so read the text.
 | Job | Model | Reasoning | Why |
 | --- | --- | --- | --- |
 | write | `qwen/qwen4-max` | off | Fewest unsupported sentences in the 2026-11-26 bench (6 of 37), clear explanations, about $0.012 a 600-word section. |
+| write, candidate (2026-11-26, later) | `qwen/qwen3.8-flash` | off | About 9 times cheaper than qwen4-max ($0.0017 a section), reads naturally, 13 of 51 flagged. New default writer candidate, pending a pilot book; switch only after one. Bench of one section, so noisy. |
 | write, cheap | `deepseek/deepseek-v4.1-flash-1017` | off | Lively and readable at $0.0007 a section, but 18 of 43 flagged, so the trim works harder. Use when the writer's price matters more than trim load. |
 | read | `openai/gpt-6-luna` | off | About $0.001 a call; verbatim copying works (the script confirms each quote). Too literal to judge alone: flags textbook explanation as unsupported. |
 | judge | `google/gemini-3.8-flash` | off | Fair: of 66 flags in one chapter it cut 1 and corrected 2. Too lenient as the only checker (passed every page of a book whose errors a stricter reader found), which is why it judges only what the reader flagged. |
@@ -33,6 +34,12 @@ chapters were re-judged after the appeal step was added. A 1-chapter, 2-section 
 
 | Model | Job tried | Date | Why not |
 | --- | --- | --- | --- |
+| `qwen/qwen3.7-flash` | write | 2026-11-26 | Only 6 of 101 flagged at $0.0004, but choppy 9-word sentences: rejected for reading aloud or for pleasure. |
+| `qwen/qwen3.5-flash-02-23` | write | 2026-11-26 | Readable, $0.0008, 11 of 34, but inverted a fact (who did what to whom). Not trusted without heavy trim. |
+| `qwen/qwen3.6-35b-a3b` | write | 2026-11-26 | Run-on: 1,308 words for 600 asked, 10 of 130. |
+| `qwen/qwen3.8-27b` | write | 2026-11-26 | 46 of 73 unsupported. |
+| `qwen/qwen-plus` | write | 2026-11-26 | 26 of 45 unsupported. |
+| `qwen/qwen3.7-plus` | write | 2026-11-26 | 15 of 44, $0.0037: no better than qwen3.8-flash at twice the price. |
 | `x-ai/grok-4.7` | write | 2026-11-26 | $0.13 a section (reasoning on), 25 of 49 sentences unsupported, 233 s. |
 | `anthropic/claude-sonnet-5.5` | write | 2026-11-26 | Good prose, but about 3 times Qwen's price ($0.035 a section) and more invention (14 of 39) under this harness. As a Claude Code subagent with fact files it is the best writer; see skill `researched-nonfiction`. |
 | `openai/gpt-6.1-terra` | write | 2026-11-26 | 21 of 33 unsupported at Qwen's price. |
@@ -63,6 +70,23 @@ chapters were re-judged after the appeal step was added. A 1-chapter, 2-section 
   different books can run side by side.
 
 ## Benches
+
+### 2026-11-26 (later): Qwen family writers, same section (8 models)
+
+Setup: the same section and dossier as the 14-model bench below (chapter 2 section 1 of the electronic-warfare
+book), `bench` from the private upstream engine, flagged by `openai/gpt-6-luna`. One section each: noisy, so the
+counts guide a pilot rather than settle a pick. Cost per section.
+
+| Model | Words | Sentences | Unsupported | Avg sentence | USD | Verdict |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `qwen/qwen4-max` | 616 | 35 | 8 | 17.6 | 0.0157 | Current writer (rerun: 8 here, 6 in the earlier bench). |
+| `qwen/qwen3.8-flash` | 659 | 51 | 13 | 12.9 | 0.0017 | Reads naturally, about 9 times cheaper. Candidate default, pending a pilot book. |
+| `qwen/qwen3.5-flash-02-23` | 626 | 34 | 11 | 18.4 | 0.0008 | Readable, but one inverted fact. |
+| `qwen/qwen3.7-flash` | 924 | 101 | 6 | 9.1 | 0.0004 | Choppy 9-word sentences. Rejected. |
+| `qwen/qwen3.7-plus` | 573 | 44 | 15 | 13.0 | 0.0037 | Nothing over 3.8-flash. |
+| `qwen/qwen3.6-35b-a3b` | 1308 | 130 | 10 | 10.1 | 0.0025 | Run-on, twice the length asked. |
+| `qwen/qwen3.8-27b` | 763 | 73 | 46 | 10.5 | 0.0024 | Rejected. |
+| `qwen/qwen-plus` | 787 | 45 | 26 | 17.5 | 0.0030 | Rejected. |
 
 ### 2026-11-26: writers on one section, same dossier (14 models)
 
