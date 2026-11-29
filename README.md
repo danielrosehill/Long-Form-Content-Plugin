@@ -229,3 +229,7 @@ Specified at [Agentic-Long-Form-Content](https://github.com/danielrosehill/Agent
 `SPEC.md` there is the source of truth; this plugin is an implementation of it.
 
 MIT.
+
+## Complementary plugins
+
+- [`kdp-publishing`](https://github.com/danielrosehill/KDP-Publishing-Plugin): Amazon KDP paperback production with Typst — choose a standard trim, typeset the interior with gutter-aware margins and…
